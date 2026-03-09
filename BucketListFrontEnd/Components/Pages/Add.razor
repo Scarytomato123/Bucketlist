@@ -1,0 +1,186 @@
+﻿@page "/bucketlistitem/add" 
+@inject HttpClient Http 
+@rendermode InteractiveServer 
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<style>
+    .page-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #6366f1;
+    }
+
+    .header-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .form-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #f0f0f0;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        transition: all 0.2s ease;
+        font-size: 16px;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin-top: 20px;
+        color: #6366f1;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .btn-back:hover {
+        text-decoration: underline;
+    }
+
+    .message {
+        padding: 15px;
+        border-radius: 12px;
+        margin-top: 25px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .error { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .success { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
+</style>
+
+<div class="page-container">
+    <div class="header-section">
+        <h3 class="header-title">Nieuw Avontuur Toevoegen 🖋️</h3>
+    </div>
+
+    <div class="form-card">
+        <div class="form-group">
+            <label for="title">Wat wil je gaan doen?</label>
+            <input id="title" class="form-control" @bind="Title" placeholder="Bijv. Skydiven in Dubai" />
+        </div>
+
+        <div class="form-group">
+            <label for="description">Vertel er meer over</label>
+            <textarea id="description" class="form-control" @bind="Description" placeholder="Beschrijf je droom..."></textarea>
+        </div>
+
+        <button class="btn-submit" @onclick="SubmitBucketListItem">✨ Item Toevoegen</button>
+
+        @if (ErrorMessage != null)
+        {  
+                <div class="message error">⚠️ @ErrorMessage</div>  
+        }  
+
+        @if (SuccessMessage != null)
+        {  
+                <div class="message success">✅ @SuccessMessage</div>  
+        }
+
+        <a href="/bucketlistitem" class="btn-back">← Terug naar overzicht</a>
+    </div>
+</div>
+
+@code {
+    private string Title { get; set; } = string.Empty;  
+    private string Description { get; set; } = string.Empty;  
+    private string? ErrorMessage { get; set; }  
+    private string? SuccessMessage { get; set; }  
+
+    private async Task SubmitBucketListItem()  
+    {  
+        try  
+        {  
+            var url =
+            $"/addbucketlistitems?bucketListItemName={Uri.EscapeDataString(Title)}" +
+            $"&bucketListItemDescription={Uri.EscapeDataString(Description)}";
+
+            var response = await Http.PostAsync(url, content: null);
+
+          if (response.IsSuccessStatusCode)  
+          {  
+              SuccessMessage = "a et e gewerkt";  
+              ErrorMessage = null;  
+              Title = string.Empty;  
+              Description = string.Empty;  
+          }  
+          else  
+          {  
+              ErrorMessage = "ni gewerkt";  
+              SuccessMessage = null;  
+          }  
+      }  
+      catch (Exception ex)  
+      {  
+          ErrorMessage = $"An error occurred: {ex.Message}";  
+          SuccessMessage = null;  
+      }  
+  }  
+}
