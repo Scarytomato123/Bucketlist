@@ -2,6 +2,9 @@ using BucketlistAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<UserState>();
+
 var connectionString = "Server=localhost;Database=BucketListDB;User=root;Password=1234;";
 builder.Services.AddDbContext<BucketListDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));

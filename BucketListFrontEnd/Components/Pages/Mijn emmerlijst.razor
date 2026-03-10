@@ -1,6 +1,13 @@
 ﻿@page "/Mijn emmerlijst/{userId:int}"
+@using BucketlistAPI.Models
 @inject HttpClient Http
+@inject UserState User
 @rendermode InteractiveServer
+
+@if (User.IsLoggedIn)
+{
+        <p>Welkom, @User.UserName!</p>
+}
 
 <style>
     .page-container {
@@ -27,6 +34,23 @@
         color: #1f2937;
         margin: 0;
         letter-spacing: -1px;
+    }
+
+        .btn-add {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4);
+        color: white;
     }
 
     .bucket-grid {
@@ -101,6 +125,7 @@
 <div class="page-container">
     <div class="header-section">
         <h3 class="header-title">Mijn Emmerlijst</h3>
+        <a href="/Mijn emmerlijst/Nieuwe druppel" class="btn-add">+ Nieuwe druppel</a>
     </div>
 
     @if (items == null)
@@ -154,5 +179,12 @@
         public int itemId { get; set; }
         public string name { get; set; } = string.Empty;
         public string description { get; set; } = string.Empty;
+    }
+
+	protected override void OnParametersSet()
+	{
+		//Na login
+		User.UserId = 1;
+		User.UserName = "Lea";
     }
 }

@@ -1,6 +1,10 @@
 using BucketListFrontEnd.Components;
+using BucketlistAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+//Add Userstate as a service
+builder.Services.AddScoped<UserState>();
 
 // Add services to the container.
 builder.Services.AddScoped(sp=> new HttpClient { BaseAddress = new Uri("https://localhost:7012/") });
