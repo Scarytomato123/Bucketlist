@@ -3,6 +3,10 @@
 @rendermode InteractiveServer 
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@using BucketlistAPI.Models
+@inject HttpClient Http
+@inject UserState User
+@inject UserState CentralUserState
 
 <style>
     .login-container {
@@ -149,9 +153,11 @@
 
                 if (userData != null)
                 {
-                    var IdUser = userData.IdUser;
-                    string uri = $"/Mijn emmerlijst/{IdUser}";
-                    Navigation.NavigateTo(uri);
+
+                    CentralUserState.UserId = userData.IdUser;
+                    CentralUserState.UserName = userData.NameUser;
+
+                    Navigation.NavigateTo($"/Mijn emmerlijst/{userData.IdUser}");
                 }
             }
             else

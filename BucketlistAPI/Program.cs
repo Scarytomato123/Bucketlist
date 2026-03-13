@@ -176,5 +176,15 @@ app.MapPost("/users/register", async (string username, string password, BucketLi
     return Results.Created($"/users/register", User);
 });
 
+//Get: krijg naam aan als je id geeft
+app.MapGet("getUserName", async (string userId, BucketListDbContext db) =>
+{
+    var user = await db.Personalbucketlists
+    
+    .ToListAsync();
+
+    return Results.Ok();
+});
+
 
 app.Run();
