@@ -1,0 +1,199 @@
+﻿@page "/nieuwe-druppel/{userId:int}"
+@inject HttpClient Http
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+
+<style>
+    .page-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #6366f1;
+    }
+
+    /* De grid voor de vierkante kaarten */
+    .druppel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 100px; /* Ruimte voor de sticky footer */
+    }
+
+    .druppel-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        border: 2px solid #f0f0f0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .druppel-card:hover {
+        transform: translateY(-5px);
+        border-color: #6366f1;
+    }
+
+    /* Styling voor geselecteerde kaarten */
+    .druppel-card.selected {
+        background: #eef2ff;
+        border-color: #6366f1;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.2);
+    }
+
+    .card-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 10px;
+    }
+
+    .card-desc {
+        color: #4b5563;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    /* De balk onderaan met de knoppen */
+    .footer-actions {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 20px 40px;
+        box-shadow: 0 -10px 25px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 15px;
+    }
+
+    .btn-main {
+        background: #6366f1;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: #6366f1;
+        border: 2px solid #6366f1;
+        padding: 10px 25px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-back {
+        color: #6b7280;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+
+<div class="page-container">
+    <div class="header-section">
+        <h3 style="font-size: 32px; font-weight: 800;">Kies je avonturen 💧</h3>
+        <a href="/Mijn emmerlijst/@userId" class="btn-back">← Terug naar lijst</a>
+    </div>
+
+    @if (availableItems == null)
+    {
+            <div style="text-align: center; padding: 50px;">Laden...</div>
+    }
+    else
+    {
+            <div class="druppel-grid">
+            @foreach (var item in availableItems)
+            {
+                        <div class="druppel-card @(selectedIds.Contains(item.Id) ? "selected" : "")" 
+                             @onclick="() => ToggleSelection(item.Id)">
+                            <div class="card-title">@item.Name</div>
+                            <div class="card-desc">@item.Description</div>
+                    @if (selectedIds.Contains(item.Id))
+                    {
+                                    <span style="position: absolute; top: 10px; right: 15px;">✅</span>
+                    }
+                        </div>
+            }
+            </div>
+
+            <div class="footer-actions">
+                <div>
+                    <strong>@selectedIds.Count</strong> items geselecteerd
+                </div>
+                <div class="btn-group">
+                @if (selectedIds.Any())
+                {
+                            <button class="btn-outline" @onclick="ClearSelection">Selectie wissen</button>
+                            <button class="btn-main" @onclick="SaveSelection">Toevoegen aan mijn lijst</button>
+                }
+                </div>
+            </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int userId { get; set; }
+    private List<BucketItemDto>? availableItems;
+    private HashSet<int> selectedIds = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Haalt de algemene lijst op
+        availableItems = await Http.GetFromJsonAsync<List<BucketItemDto>>("/emmerlijst");
+    }
+
+    private void ToggleSelection(int id)
+    {
+        if (selectedIds.Contains(id)) selectedIds.Remove(id);
+        else selectedIds.Add(id);
+    }
+
+    //private void ClearSelection() => selectedIds.Clear();
+    private async Task ClearSelection()
+    {
+        foreach (var itemId in selectedIds)
+        {
+            // verwijderd item toe aan persoonlijke lijst van user
+            await Http.DeleteAsync($"/users/{userId}/bucketlist/{itemId}");
+        }
+        selectedIds.Clear();
+    }
+
+    private async Task SaveSelection()
+    {
+        foreach (var itemId in selectedIds)
+        {
+            // Voegt item toe aan persoonlijke lijst van user
+            await Http.PostAsync($"/users/{userId}/bucketlist/{itemId}", null);
+        }
+        Navigation.NavigateTo($"/Mijn emmerlijst/{userId}");
+    }
+
+    public class BucketItemDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
+    }
+}

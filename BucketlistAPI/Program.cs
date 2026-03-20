@@ -2,6 +2,9 @@ using BucketlistAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<UserState>();
+
 var connectionString = "Server=localhost;Database=BucketListDB;User=root;Password=1234;";
 builder.Services.AddDbContext<BucketListDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
@@ -154,6 +157,33 @@ app.MapPost("/addbucketlistitems", async (string bucketListItemName, string buck
     await db.SaveChangesAsync();
 
     return Results.Created($"/bucketlistitems/{newBucketListItem.IdBucketListItem}", newBucketListItem);
+});
+
+//Post: maak een ACC aan
+app.MapPost("/users/register", async (string username, string password, BucketListDbContext db) =>
+{
+    var exists = await db.Users
+    .AnyAsync(pbl => pbl.NameUser == username);
+    if (exists)
+        return Results.Conflict("Acount already in bucket list");
+    //zet in databank
+    var User = new User { NameUser = username, PassWordUser = password };
+
+    db.Users.Add(User);
+    await db.SaveChangesAsync();
+
+
+    return Results.Created($"/users/register", User);
+});
+
+//Get: krijg naam aan als je id geeft
+app.MapGet("getUserName", async (string userId, BucketListDbContext db) =>
+{
+    var user = await db.Personalbucketlists
+    
+    .ToListAsync();
+
+    return Results.Ok();
 });
 
 
